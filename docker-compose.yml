@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: langtake-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: langtake
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - langtake-network
+
+  # Next.js Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: langtake-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/langtake
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash-lite}
+    depends_on:
+      - mongodb
+    volumes:
+      - ./public/uploads:/app/public/uploads
+    networks:
+      - langtake-network
+
+volumes:
+  mongodb_data:
+    driver: local
+
+networks:
+  langtake-network:
+    driver: bridge

@@ -138,15 +138,15 @@ export default function CameraView() {
     };
 
     return (
-        <div className="flex flex-col items-center w-full max-w-4xl mx-auto space-y-4 h-full justify-between relative">
+        <div className="flex flex-col items-center w-full max-w-4xl mx-auto gap-2 h-full justify-between relative">
 
             {/* Language Selector - Top Center */}
-            <div className="form-control w-full max-w-xs z-10 flex-none">
-                <label className="label">
-                    <span className="label-text font-semibold">Target Language</span>
+            <div className="form-control w-full max-w-xs z-10 flex-none pt-2">
+                <label className="label py-1">
+                    <span className="label-text font-semibold shadow-black/50 drop-shadow-md text-white/90">Target Language</span>
                 </label>
                 <select
-                    className="select select-bordered w-full shadow-md"
+                    className="select select-bordered select-sm w-full shadow-md bg-base-100/90 backdrop-blur"
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
                 >
@@ -202,6 +202,7 @@ export default function CameraView() {
                                     onUserMediaError={handleUserMediaError}
                                     className="w-full h-full object-cover"
                                     playsInline={true}
+                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                 />
                             )}
                         </motion.div>

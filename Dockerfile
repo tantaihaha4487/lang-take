@@ -1,5 +1,5 @@
-# Use Node.js LTS as base image
-FROM node:20-alpine AS base
+# Use Bun 1.3.0 as base image
+FROM oven/bun:1.3.0-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -7,9 +7,9 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Copy package files
-COPY package.json package-lock.json* ./
-# Install dependencies using npm (compatible with most environments)
-RUN npm ci
+COPY package.json bun.lock* ./
+# Install dependencies using Bun
+RUN bun install --frozen-lockfile
 
 # Rebuild the source code only when needed
 FROM base AS builder
@@ -20,8 +20,8 @@ COPY . .
 # Set environment variables for build
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Build the application
-RUN npm run build
+# Build the application using Bun
+RUN bun run build
 
 # Production image, copy all the files and run next
 FROM base AS runner
@@ -30,22 +30,24 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+# Set correct permissions for nextjs user and don't run as root
+# We use the 'bun' user which has UID 1000, matching the default user on most Linux systems
+# This helps avoid permission issues with mounted volumes
 
-# Copy necessary files
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+# Copy necessary files with correct ownership
+COPY --chown=bun:bun ./public ./public
+COPY --from=builder --chown=bun:bun /app/.next/standalone ./
+COPY --from=builder --chown=bun:bun /app/.next/static ./.next/static
 
 # Create uploads directory
-RUN mkdir -p ./public/uploads && chown nextjs:nodejs ./public/uploads
+RUN mkdir -p ./public/uploads && chown -R bun:bun ./public/uploads
 
-USER nextjs
+USER bun
 
 EXPOSE 3000
 
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "server.js"]
+# Use Bun to run the Next.js server
+CMD ["bun", "run", "server.js"]

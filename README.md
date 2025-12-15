@@ -14,6 +14,7 @@ LangTake is a language learning application that allows you to take pictures of 
 ## Tech Stack
 
 - **Framework**: Next.js 16.0.8
+- **Runtime**: Bun 1.3.0 (for Docker) / Node.js 20+ or Bun (for local dev)
 - **Styling**: TailwindCSS v4 + DaisyUI
 - **Animations**: Framer Motion
 - **Database**: MongoDB
@@ -22,9 +23,9 @@ LangTake is a language learning application that allows you to take pictures of 
 
 ## Prerequisites
 
-- Node.js 20+ or Bun
-- Docker & Docker Compose (for containerized setup)
-- MongoDB (if running locally without Docker)
+- Node.js 20+ or Bun (for local development)
+- Docker & Docker Compose **OR** Podman & Podman Compose (for containerized setup)
+- MongoDB (if running locally without Docker/Podman)
 - Google Gemini API Key ([Get it here](https://aistudio.google.com/))
 
 ## Setup Options
@@ -66,6 +67,67 @@ This is the easiest way to get started. Docker will handle MongoDB and the appli
 6. **View logs**:
    ```bash
    docker-compose logs -f app
+   ```
+
+### Option 1b: Podman Setup (Alternative to Docker)
+
+If you prefer using Podman instead of Docker:
+
+> **Note**: Podman requires the podman socket to be active for `docker-compose` compatibility.
+> Run `systemctl --user enable --now podman.socket` to start it.
+
+1. **Install Podman and Podman Compose**:
+   ```bash
+   # On Ubuntu/Debian
+   sudo apt-get update
+   sudo apt-get install podman podman-compose
+   
+   # On Fedora
+   sudo dnf install podman podman-compose
+   
+   # On macOS
+   brew install podman podman-compose
+   
+   # Or install podman-compose via pip
+   pip install podman-compose
+   ```
+
+2. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd lang-take
+   ```
+
+3. **Set up environment variables**:
+   ```bash
+   cp .env.example .env.local
+   ```
+   
+   Edit `.env.local` and add your Gemini API key:
+   ```env
+   GEMINI_API_KEY=your_actual_api_key_here
+   ```
+
+4. **Build and run with Podman Compose**:
+   ```bash
+   podman-compose up -d
+   
+   # Or use the provided wrapper script
+   ./podman-compose.sh up -d
+   ```
+
+5. **Access the application**:
+   - Open [http://localhost:3000](http://localhost:3000)
+   - MongoDB will be running on `localhost:27017`
+
+6. **Stop the application**:
+   ```bash
+   podman-compose down
+   ```
+
+7. **View logs**:
+   ```bash
+   podman-compose logs -f app
    ```
 
 ### Option 2: Local Development Setup
@@ -191,7 +253,9 @@ lang-take/
 - Clear Next.js cache: `rm -rf .next`
 - Reinstall dependencies: `rm -rf node_modules && npm install`
 
-## Docker Commands Reference
+## Docker/Podman Commands Reference
+
+### Docker Commands
 
 ```bash
 # Start services
@@ -214,6 +278,11 @@ docker-compose exec mongodb mongosh langtake
 
 # Remove all data (including database)
 docker-compose down -v
+```
+### Podman commands
+
+```bash
+podman run -d --name langtake-app -p 3000:3000 --env-file .env -v ./public/uploads:/app/public/uploads:Z --userns=keep-id langtake-app
 ```
 
 ## Development
